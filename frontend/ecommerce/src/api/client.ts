@@ -31,6 +31,13 @@ export async function apiRequest<T>(
     headers,
   });
 
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      `Expected JSON from API (${response.status}), got "${contentType || 'unknown'}". Check that VITE_API_URL is set.`
+    );
+  }
+
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     throw new Error(data.message || `Request failed with status ${response.status}`);

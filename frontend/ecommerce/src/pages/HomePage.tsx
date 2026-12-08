@@ -22,7 +22,7 @@ export default function HomePage() {
 
   useEffect(() => {
     apiRequest<{ categories: Category[] }>('/api/categories')
-      .then((data) => setCategories(data.categories))
+      .then((data) => setCategories(Array.isArray(data.categories) ? data.categories : []))
       .catch(() => {});
   }, []);
 
@@ -38,7 +38,7 @@ export default function HomePage() {
         if (sort !== 'newest') params.set('sort', sort);
 
         const data = await apiRequest<{ products: Product[] }>(`/api/products?${params.toString()}`);
-        if (!cancelled) setProducts(data.products);
+        if (!cancelled) setProducts(Array.isArray(data.products) ? data.products : []);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load products.');
       } finally {

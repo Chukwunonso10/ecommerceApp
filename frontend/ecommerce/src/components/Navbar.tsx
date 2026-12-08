@@ -31,7 +31,7 @@ export default function Navbar() {
 
   useEffect(() => {
     apiRequest<{ categories: Category[] }>('/api/categories')
-      .then((data) => setCategories(data.categories))
+      .then((data) => setCategories(Array.isArray(data.categories) ? data.categories : []))
       .catch(() => {});
   }, []);
 
