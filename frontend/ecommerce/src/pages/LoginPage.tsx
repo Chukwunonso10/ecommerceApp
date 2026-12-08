@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { user, isAdmin, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from || '/';
@@ -12,6 +12,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (user) {
+    return <Navigate to={isAdmin ? '/admin' : from} replace />;
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -67,12 +71,12 @@ export default function LoginPage() {
 
         <div className="demo-hint">
           <strong>Seeded Demo Accounts:</strong>
-          <div>Customer: <code>customer@tech4youth.dev</code> / <code>Customer123!</code></div>
-          <div>Admin: <code>admin@tech4youth.dev</code> / <code>Admin123!</code></div>
+          <div>Customer: <code>customer@velomarket.dev</code> / <code>Customer123!</code></div>
+          <div>Admin: <code>admin@velomarket.dev</code> / <code>Admin123!</code></div>
         </div>
 
         <p className="auth-footer">
-          New to TECH4YOUTH Store? <Link to="/register">Create an account</Link>
+          New to VeloMarket? <Link to="/register">Create an account</Link>
         </p>
       </div>
     </div>

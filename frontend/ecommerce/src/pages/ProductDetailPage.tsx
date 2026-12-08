@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ShoppingCart, Check } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Check, Truck, ShieldCheck } from 'lucide-react';
 import { apiRequest, resolveImageUrl } from '../api/client';
 import type { Product } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -60,34 +60,60 @@ export default function ProductDetailPage() {
       <div className="page-container">
         <div className="alert alert-error">{error || 'Product not found.'}</div>
         <Link to="/" className="btn btn-ghost">
-          <ArrowLeft size={16} /> Back to Shop
+          <ArrowLeft size={16} /> Back to Marketplace
         </Link>
       </div>
     );
   }
 
   const outOfStock = product.stock <= 0;
+  const [wholePrice, centsPrice] = Number(product.price).toFixed(2).split('.');
 
   return (
     <div className="page-container">
       <Link to="/" className="back-link">
-        <ArrowLeft size={16} /> Back to Catalogue
+        <ArrowLeft size={16} /> Back to Marketplace
       </Link>
 
-      <div className="detail-grid">
+      <div className="mkt-detail-grid">
         <div className="detail-image-box">
           <img src={resolveImageUrl(product.image_url)} alt={product.name} />
         </div>
 
         <div className="detail-info">
-          <span className="category-badge inline">{product.category_name}</span>
+          <span className="mkt-product-cat">{product.category_name}</span>
           <h1>{product.name}</h1>
-          <p className="detail-price">${Number(product.price).toFixed(2)}</p>
-          <p className={`stock-label ${outOfStock ? 'out' : 'in'}`}>
-            {outOfStock ? 'Out of stock' : `${product.stock} available in stock`}
-          </p>
+
+          <div className="mkt-price detail-mkt-price">
+            <span className="mkt-price-symbol">$</span>
+            <span className="mkt-price-whole">{wholePrice}</span>
+            <span className="mkt-price-cents">{centsPrice}</span>
+          </div>
+
           <p className="detail-desc">
             {product.description || 'No additional description provided.'}
+          </p>
+
+          <div className="mkt-detail-perks">
+            <div><Truck size={16} /> Free standard delivery on all orders</div>
+            <div><ShieldCheck size={16} /> Verified VeloMarket quality guarantee</div>
+          </div>
+        </div>
+
+        {/* Classic Marketplace Buy Box */}
+        <aside className="mkt-buy-box">
+          <div className="mkt-price">
+            <span className="mkt-price-symbol">$</span>
+            <span className="mkt-price-whole">{wholePrice}</span>
+            <span className="mkt-price-cents">{centsPrice}</span>
+          </div>
+
+          <p className="mkt-delivery-line">
+            <Truck size={15} /> <strong>FREE Delivery</strong> available
+          </p>
+
+          <p className={`stock-label ${outOfStock ? 'out' : 'in'}`}>
+            {outOfStock ? 'Currently Out of Stock' : `In Stock (${product.stock} available)`}
           </p>
 
           {error && <div className="alert alert-error">{error}</div>}
@@ -99,37 +125,40 @@ export default function ProductDetailPage() {
           )}
 
           {!outOfStock && (
-            <div className="detail-actions">
-              <div className="qty-control">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                >
-                  -
-                </button>
-                <span>{quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  aria-label="Increase quantity"
-                >
-                  +
-                </button>
+            <>
+              <div className="mkt-buy-qty">
+                <span>Quantity</span>
+                <div className="qty-control">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="Decrease quantity"
+                  >
+                    -
+                  </button>
+                  <span>{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                    aria-label="Increase quantity"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
 
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-amber btn-full"
                 disabled={submitting}
                 onClick={handleAddToCart}
               >
                 <ShoppingCart size={18} />
                 {submitting ? 'Adding...' : 'Add to Cart'}
               </button>
-            </div>
+            </>
           )}
-        </div>
+        </aside>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Check } from 'lucide-react';
+import { ShoppingCart, Check, Truck } from 'lucide-react';
 import type { Product } from '../types';
 import { resolveImageUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -37,39 +37,54 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   const outOfStock = product.stock <= 0;
+  const lowStock = product.stock > 0 && product.stock <= 5;
+  const [wholePrice, centsPrice] = Number(product.price).toFixed(2).split('.');
 
   return (
-    <article className="product-card">
-      <Link to={`/products/${product.id}`} className="product-image-wrap">
+    <article className="mkt-product-card">
+      <Link to={`/products/${product.id}`} className="mkt-product-img-wrap">
         <img
           src={resolveImageUrl(product.image_url)}
           alt={product.name}
-          className="product-image"
+          className="mkt-product-img"
           loading="lazy"
         />
-        <span className="category-badge">{product.category_name}</span>
+        {lowStock && <span className="mkt-deal-tag">Only {product.stock} left</span>}
+        {outOfStock && <span className="mkt-deal-tag out">Out of Stock</span>}
       </Link>
 
-      <div className="product-body">
-        <Link to={`/products/${product.id}`} className="product-title">
+      <div className="mkt-product-body">
+        <span className="mkt-product-cat">{product.category_name}</span>
+
+        <Link to={`/products/${product.id}`} className="mkt-product-title">
           {product.name}
         </Link>
-        <p className="product-desc">
-          {product.description || 'Quality item curated for the TECH4YOUTH store.'}
+
+        <p className="mkt-product-desc">
+          {product.description || 'Quality item curated for VeloMarket.'}
         </p>
 
-        <div className="product-meta">
-          <span className="product-price">${Number(product.price).toFixed(2)}</span>
+        <div className="mkt-price-row">
+          <div className="mkt-price">
+            <span className="mkt-price-symbol">$</span>
+            <span className="mkt-price-whole">{wholePrice}</span>
+            <span className="mkt-price-cents">{centsPrice}</span>
+          </div>
           <span className={`stock-label ${outOfStock ? 'out' : 'in'}`}>
-            {outOfStock ? 'Out of stock' : `${product.stock} in stock`}
+            {outOfStock ? 'Unavailable' : `${product.stock} in stock`}
           </span>
+        </div>
+
+        <div className="mkt-delivery-line">
+          <Truck size={13} />
+          <span>FREE Delivery</span>
         </div>
 
         {error && <p className="inline-error">{error}</p>}
 
         <button
           type="button"
-          className={`btn ${added ? 'btn-success' : 'btn-primary'} btn-full`}
+          className={`btn ${added ? 'btn-success' : 'btn-amber'} btn-full`}
           disabled={outOfStock || adding}
           onClick={handleAdd}
         >
@@ -79,7 +94,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             </>
           ) : (
             <>
-              <ShoppingCart size={16} /> {adding ? 'Adding...' : outOfStock ? 'Unavailable' : 'Add to Cart'}
+              <ShoppingCart size={16} /> {adding ? 'Adding...' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
             </>
           )}
         </button>
