@@ -61,7 +61,6 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <span>&copy; {new Date().getFullYear()} VeloMarket. All rights reserved.</span>
-        <span>Built with React, Express &amp; MySQL</span>
       </div>
     </footer>
   );
