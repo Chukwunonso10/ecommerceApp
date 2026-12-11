@@ -1,11 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ShieldCheck, Truck, RotateCcw, Zap, X } from 'lucide-react';
+import {
+  ShoppingBasket,
+  Cpu,
+  Shirt,
+  Home as HomeIcon,
+  BookOpen,
+  Tag,
+  X,
+} from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { Category, Product } from '../types';
 import ProductCard from '../components/ProductCard';
 
-type PriceRange = 'all' | 'under25' | '25to50' | 'over50';
+function getCategoryIcon(name: string) {
+  const lower = name.toLowerCase();
+  if (lower.includes('electr') || lower.includes('tech')) return <Cpu size={14} />;
+  if (lower.includes('fashion') || lower.includes('shirt') || lower.includes('apparel')) return <Shirt size={14} />;
+  if (lower.includes('home') || lower.includes('living')) return <HomeIcon size={14} />;
+  if (lower.includes('book') || lower.includes('stationery')) return <BookOpen size={14} />;
+  return <Tag size={14} />;
+}
 
 export default function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,14 +30,12 @@ export default function HomePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [sort, setSort] = useState('newest');
-  const [priceRange, setPriceRange] = useState<PriceRange>('all');
-  const [inStockOnly, setInStockOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     apiRequest<{ categories: Category[] }>('/api/categories')
-      .then((data) => setCategories(Array.isArray(data.categories) ? data.categories : []))
+      .then((data) => setCategories(data.categories))
       .catch(() => {});
   }, []);
 
@@ -38,7 +51,7 @@ export default function HomePage() {
         if (sort !== 'newest') params.set('sort', sort);
 
         const data = await apiRequest<{ products: Product[] }>(`/api/products?${params.toString()}`);
-        if (!cancelled) setProducts(Array.isArray(data.products) ? data.products : []);
+        if (!cancelled) setProducts(data.products);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load products.');
       } finally {
@@ -52,17 +65,6 @@ export default function HomePage() {
     };
   }, [search, selectedCategory, sort]);
 
-  const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
-      const price = Number(p.price);
-      if (inStockOnly && p.stock <= 0) return false;
-      if (priceRange === 'under25' && price >= 25) return false;
-      if (priceRange === '25to50' && (price < 25 || price > 50)) return false;
-      if (priceRange === 'over50' && price <= 50) return false;
-      return true;
-    });
-  }, [products, inStockOnly, priceRange]);
-
   const setCategoryFilter = (catId: string) => {
     const next = new URLSearchParams(searchParams);
     if (catId === 'all') next.delete('category');
@@ -70,176 +72,143 @@ export default function HomePage() {
     setSearchParams(next);
   };
 
-  const clearAllFilters = () => {
+  const clearFilters = () => {
     setSearchParams({});
-    setPriceRange('all');
-    setInStockOnly(false);
     setSort('newest');
   };
 
-  const hasActiveFilters = Boolean(search || selectedCategory !== 'all' || priceRange !== 'all' || inStockOnly);
-
   return (
-    <div className="page-container">
-      {/* Marketplace Promo Banner */}
-      <section className="mkt-hero">
-        <div className="hero-glow" aria-hidden="true" />
-        <div className="mkt-hero-content">
-          <span className="mkt-hero-tag">Official Marketplace</span>
-          <h1>Everything You Need, Delivered Fast</h1>
-          <p>
-            Shop electronics, apparel, home essentials, and study gear at everyday marketplace prices.
-          </p>
-        </div>
-        <div className="mkt-trust-strip">
-          <div className="mkt-trust-item">
-            <Truck size={18} />
-            <span>Free Delivery</span>
+    <div className="tl-page">
+      {/* Editorial Hero Banner */}
+      <section className="tl-hero">
+        <svg
+          className="tl-hero-blob"
+          viewBox="0 0 900 320"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M45,260 C15,170 95,95 215,105 C325,115 395,165 495,125 C615,78 730,35 835,95 C910,138 890,265 785,280 C665,295 570,225 445,250 C315,275 100,335 45,260 Z"
+            fill="#fbbf24"
+          />
+        </svg>
+
+        <div className="tl-hero-grid">
+          <div className="tl-hero-left">
+            <h1 className="tl-hero-show">SHOW</h1>
           </div>
-          <div className="mkt-trust-item">
-            <Zap size={18} />
-            <span>Instant Cart Sync</span>
+
+          <div className="tl-hero-center">
+            <img
+              src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&q=85"
+              alt="Featured Sneaker"
+              className="tl-hero-img"
+            />
           </div>
-          <div className="mkt-trust-item">
-            <ShieldCheck size={18} />
-            <span>Secure Checkout</span>
-          </div>
-          <div className="mkt-trust-item">
-            <RotateCcw size={18} />
-            <span>Live Order Tracking</span>
+
+          <div className="tl-hero-right">
+            <h2 className="tl-hero-sub">
+              Your
+              <br />
+              Style.
+            </h2>
           </div>
         </div>
       </section>
 
-      {/* Two-Column Marketplace Layout: Left Filter Sidebar + Catalogue Grid */}
-      <div className="mkt-layout">
-        <aside className="mkt-sidebar">
-          <div className="mkt-filter-block">
-            <h3>Departments</h3>
-            <ul className="mkt-dept-list">
-              <li>
-                <button
-                  type="button"
-                  className={selectedCategory === 'all' ? 'active' : ''}
-                  onClick={() => setCategoryFilter('all')}
-                >
-                  <span>All Departments</span>
-                </button>
-              </li>
-              {categories.map((cat) => (
-                <li key={cat.id}>
-                  <button
-                    type="button"
-                    className={selectedCategory === String(cat.id) ? 'active' : ''}
-                    onClick={() => setCategoryFilter(String(cat.id))}
-                  >
-                    <span>{cat.name}</span>
-                    {cat.product_count !== undefined && (
-                      <small className="mkt-dept-count">{cat.product_count}</small>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+      {/* Horizontal Category Tab Strip */}
+      <div className="tl-cat-bar-wrap">
+        <div className="tl-cat-bar" role="tablist" aria-label="Product categories">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === 'all'}
+            className={`tl-cat-tab ${selectedCategory === 'all' ? 'active' : ''}`}
+            onClick={() => setCategoryFilter('all')}
+          >
+            <ShoppingBasket size={14} />
+            <span>All</span>
+          </button>
 
-          <div className="mkt-filter-block">
-            <h3>Price</h3>
-            <div className="mkt-radio-list">
-              {[
-                { key: 'all', label: 'Any Price' },
-                { key: 'under25', label: 'Under $25' },
-                { key: '25to50', label: '$25 to $50' },
-                { key: 'over50', label: '$50 & Above' },
-              ].map((opt) => (
-                <label key={opt.key} className="mkt-radio-item">
-                  <input
-                    type="radio"
-                    name="priceRange"
-                    checked={priceRange === opt.key}
-                    onChange={() => setPriceRange(opt.key as PriceRange)}
-                  />
-                  <span>{opt.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="mkt-filter-block">
-            <h3>Availability</h3>
-            <label className="mkt-radio-item">
-              <input
-                type="checkbox"
-                checked={inStockOnly}
-                onChange={(e) => setInStockOnly(e.target.checked)}
-              />
-              <span>In Stock Only</span>
-            </label>
-          </div>
-        </aside>
-
-        <section className="mkt-results-col">
-          <div className="mkt-results-bar">
-            <div className="mkt-results-meta">
-              <strong>{filteredProducts.length}</strong>{' '}
-              {filteredProducts.length === 1 ? 'result' : 'results'}
-              {search && (
-                <span>
-                  {' '}
-                  for <em>&ldquo;{search}&rdquo;</em>
-                </span>
-              )}
-              {hasActiveFilters && (
-                <button type="button" className="mkt-clear-btn" onClick={clearAllFilters}>
-                  <X size={13} /> Clear filters
-                </button>
-              )}
-            </div>
-
-            <select
-              className="select-input select-sm"
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              aria-label="Sort products"
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === String(cat.id)}
+              className={`tl-cat-tab ${selectedCategory === String(cat.id) ? 'active' : ''}`}
+              onClick={() => setCategoryFilter(String(cat.id))}
             >
-              <option value="newest">Sort by: Featured</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="name_asc">Name: A to Z</option>
-            </select>
-          </div>
-
-          {loading ? (
-            <div className="mkt-product-grid" aria-label="Loading products">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="skeleton-card">
-                  <div className="skeleton-img shimmer" />
-                  <div className="skeleton-body">
-                    <div className="skeleton-line wide shimmer" />
-                    <div className="skeleton-line shimmer" />
-                    <div className="skeleton-line short shimmer" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : error ? (
-            <div className="alert alert-error">{error}</div>
-          ) : filteredProducts.length === 0 ? (
-            <div className="state-box">
-              <p>No products matched your current filters.</p>
-              <button type="button" className="btn btn-amber" onClick={clearAllFilters}>
-                Reset Filters
-              </button>
-            </div>
-          ) : (
-            <div className="mkt-product-grid">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          )}
-        </section>
+              {getCategoryIcon(cat.name)}
+              <span>{cat.name}</span>
+            </button>
+          ))}
+        </div>
       </div>
+
+      {/* Toolbar: Active Search / Result Count + Sort By */}
+      <div className="tl-toolbar">
+        <div className="tl-toolbar-left">
+          {search ? (
+            <span className="tl-search-status">
+              Results for <strong>&ldquo;{search}&rdquo;</strong> ({products.length})
+              <button type="button" className="tl-clear-chip" onClick={clearFilters}>
+                <X size={13} /> Clear
+              </button>
+            </span>
+          ) : (
+            <span className="tl-search-status">
+              Showing <strong>{products.length}</strong> {products.length === 1 ? 'product' : 'products'}
+            </span>
+          )}
+        </div>
+
+        <label className="tl-sort-wrap">
+          <span>Sort by:</span>
+          <select
+            className="tl-sort-select"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort products"
+          >
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="name_asc">Name: A to Z</option>
+          </select>
+        </label>
+      </div>
+
+      {/* Product Grid */}
+      {loading ? (
+        <div className="tl-grid" aria-label="Loading products">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="skeleton-card">
+              <div className="skeleton-img shimmer" />
+              <div className="skeleton-body">
+                <div className="skeleton-line wide shimmer" />
+                <div className="skeleton-line shimmer" />
+                <div className="skeleton-line short shimmer" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <div className="alert alert-error">{error}</div>
+      ) : products.length === 0 ? (
+        <div className="state-box">
+          <p>No products matched your search or category.</p>
+          <button type="button" className="tl-btn-dark" onClick={clearFilters}>
+            Show All Products
+          </button>
+        </div>
+      ) : (
+        <div className="tl-grid">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

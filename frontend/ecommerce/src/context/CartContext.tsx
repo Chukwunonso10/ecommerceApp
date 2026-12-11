@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { CartItem } from '../types';
 import { useAuth } from './AuthContext';
@@ -29,6 +30,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [total, setTotal] = useState(0);
   const [itemCount, setItemCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((current) => (current === msg ? null : current));
+    }, 2600);
+  };
 
   const applyCart = (data: CartResponse) => {
     setItems(data.items);
@@ -62,6 +71,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ product_id: productId, quantity }),
     });
     applyCart(data);
+    showToast('Product added to cart');
   };
 
   const updateQuantity = async (itemId: number, quantity: number) => {
@@ -101,6 +111,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+      {toast && (
+        <div className="toast-banner" role="status" aria-live="polite">
+          <CheckCircle2 size={18} className="toast-icon" />
+          <span>{toast}</span>
+        </div>
+      )}
     </CartContext.Provider>
   );
 }

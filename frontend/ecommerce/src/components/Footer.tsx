@@ -15,11 +15,11 @@ export default function Footer() {
     <footer className="app-footer">
       <div className="footer-inner">
         <div className="footer-brand-col">
-          <Link to="/" className="mkt-brand">
-            <ShoppingBag size={20} />
-            <span>
-              Velo<strong>Market</strong>
+          <Link to="/" className="tl-brand">
+            <span className="tl-brand-icon">
+              <ShoppingBag size={16} />
             </span>
+            <span>VELOMARKET.</span>
           </Link>
           <p className="footer-tagline">
             Your everyday marketplace for curated electronics, apparel, and home essentials.

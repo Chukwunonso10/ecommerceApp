@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ShoppingCart, Check, Truck, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Plus, ShoppingCart } from 'lucide-react';
 import { apiRequest, resolveImageUrl } from '../api/client';
 import type { Product } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+
+const DETAIL_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+const DETAIL_COLORS = ['#64748b', '#7c3aed', '#15803d'];
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -13,10 +16,11 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [selectedSize, setSelectedSize] = useState('M');
+  const [selectedColor, setSelectedColor] = useState(DETAIL_COLORS[0]);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [actionMsg, setActionMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -28,7 +32,7 @@ export default function ProductDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  const handleAddToCart = async () => {
+  const handleAdd = async (goToCart = false) => {
     if (!product) return;
     if (!user) {
       navigate('/login');
@@ -36,10 +40,9 @@ export default function ProductDetailPage() {
     }
     setSubmitting(true);
     setError('');
-    setActionMsg('');
     try {
       await addToCart(product.id, quantity);
-      setActionMsg('Added to your cart!');
+      if (goToCart) navigate('/cart');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not add item to cart.');
     } finally {
@@ -49,7 +52,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="page-container">
+      <div className="tl-page">
         <div className="state-box">Loading product details...</div>
       </div>
     );
@@ -57,77 +60,79 @@ export default function ProductDetailPage() {
 
   if (!product) {
     return (
-      <div className="page-container">
+      <div className="tl-page">
         <div className="alert alert-error">{error || 'Product not found.'}</div>
         <Link to="/" className="btn btn-ghost">
-          <ArrowLeft size={16} /> Back to Marketplace
+          <ArrowLeft size={16} /> Back to Shop
         </Link>
       </div>
     );
   }
 
   const outOfStock = product.stock <= 0;
-  const [wholePrice, centsPrice] = Number(product.price).toFixed(2).split('.');
 
   return (
-    <div className="page-container">
+    <div className="tl-page">
       <Link to="/" className="back-link">
-        <ArrowLeft size={16} /> Back to Marketplace
+        <ArrowLeft size={16} /> Back to Catalogue
       </Link>
 
-      <div className="mkt-detail-grid">
-        <div className="detail-image-box">
+      <div className="tl-detail-grid">
+        <div className="tl-detail-img-box">
           <img src={resolveImageUrl(product.image_url)} alt={product.name} />
         </div>
 
-        <div className="detail-info">
-          <span className="mkt-product-cat">{product.category_name}</span>
-          <h1>{product.name}</h1>
-
-          <div className="mkt-price detail-mkt-price">
-            <span className="mkt-price-symbol">$</span>
-            <span className="mkt-price-whole">{wholePrice}</span>
-            <span className="mkt-price-cents">{centsPrice}</span>
-          </div>
-
-          <p className="detail-desc">
-            {product.description || 'No additional description provided.'}
+        <div className="tl-detail-info">
+          <span className="tl-detail-cat">{product.category_name}</span>
+          <h1 className="tl-detail-title">{product.name}</h1>
+          <p className="tl-detail-desc">
+            {product.description || 'Quality item curated for VeloMarket.'}
           </p>
 
-          <div className="mkt-detail-perks">
-            <div><Truck size={16} /> Free standard delivery on all orders</div>
-            <div><ShieldCheck size={16} /> Verified VeloMarket quality guarantee</div>
-          </div>
-        </div>
+          <div className="tl-detail-price">${Number(product.price).toFixed(2)}</div>
 
-        {/* Classic Marketplace Buy Box */}
-        <aside className="mkt-buy-box">
-          <div className="mkt-price">
-            <span className="mkt-price-symbol">$</span>
-            <span className="mkt-price-whole">{wholePrice}</span>
-            <span className="mkt-price-cents">{centsPrice}</span>
-          </div>
-
-          <p className="mkt-delivery-line">
-            <Truck size={15} /> <strong>FREE Delivery</strong> available
-          </p>
-
-          <p className={`stock-label ${outOfStock ? 'out' : 'in'}`}>
-            {outOfStock ? 'Currently Out of Stock' : `In Stock (${product.stock} available)`}
+          <p className={`tl-detail-stock ${outOfStock ? 'out' : 'in'}`}>
+            {outOfStock ? 'Currently out of stock' : `${product.stock} units in stock`}
           </p>
 
           {error && <div className="alert alert-error">{error}</div>}
-          {actionMsg && (
-            <div className="alert alert-success">
-              <Check size={16} /> {actionMsg}{' '}
-              <Link to="/cart" className="underline-link">View Cart</Link>
-            </div>
-          )}
 
           {!outOfStock && (
-            <>
-              <div className="mkt-buy-qty">
-                <span>Quantity</span>
+            <div className="tl-detail-controls">
+              <div className="tl-qty-block">
+                <span className="tl-qty-label">Size</span>
+                <div className="tl-size-pills">
+                  {DETAIL_SIZES.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={`tl-size-pill ${selectedSize === s ? 'active' : ''}`}
+                      onClick={() => setSelectedSize(s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="tl-qty-block">
+                <span className="tl-qty-label">Color</span>
+                <div className="tl-color-squares">
+                  {DETAIL_COLORS.map((hex) => (
+                    <button
+                      key={hex}
+                      type="button"
+                      className={`tl-color-square ${selectedColor === hex ? 'active' : ''}`}
+                      style={{ backgroundColor: hex }}
+                      onClick={() => setSelectedColor(hex)}
+                      aria-label={`Select color ${hex}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="tl-qty-block">
+                <span className="tl-qty-label">Quantity</span>
                 <div className="qty-control">
                   <button
                     type="button"
@@ -149,16 +154,36 @@ export default function ProductDetailPage() {
 
               <button
                 type="button"
-                className="btn btn-amber btn-full"
+                className="tl-btn-dark tl-btn-block"
                 disabled={submitting}
-                onClick={handleAddToCart}
+                onClick={() => handleAdd(false)}
               >
-                <ShoppingCart size={18} />
+                <Plus size={16} />
                 {submitting ? 'Adding...' : 'Add to Cart'}
               </button>
-            </>
+
+              <button
+                type="button"
+                className="tl-btn-outline tl-btn-block"
+                disabled={submitting}
+                onClick={() => handleAdd(true)}
+              >
+                <ShoppingCart size={16} />
+                Buy this Item
+              </button>
+            </div>
           )}
-        </aside>
+
+          <div className="tl-payment-badges">
+            <span className="tl-pay-pill">VISA</span>
+            <span className="tl-pay-pill">Mastercard</span>
+            <span className="tl-pay-pill">Stripe</span>
+          </div>
+
+          <p className="tl-legal-note">
+            Fast delivery on all orders. Protected by VeloMarket secure checkout and return policy.
+          </p>
+        </div>
       </div>
     </div>
   );

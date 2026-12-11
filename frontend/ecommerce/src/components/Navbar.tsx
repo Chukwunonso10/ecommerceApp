@@ -7,47 +7,27 @@ import {
   LogOut,
   Package,
   Search,
-  User as UserIcon,
+  Home,
 } from 'lucide-react';
-import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import type { Category } from '../types';
 
 export default function Navbar() {
   const { user, isAdmin, logout } = useAuth();
   const { itemCount } = useCart();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-
-  const [categories, setCategories] = useState<Category[]>([]);
   const [searchText, setSearchText] = useState(() => searchParams.get('search') || '');
-  const [selectedCat, setSelectedCat] = useState(() => searchParams.get('category') || 'all');
 
   useEffect(() => {
     setSearchText(searchParams.get('search') || '');
-    setSelectedCat(searchParams.get('category') || 'all');
   }, [searchParams]);
-
-  useEffect(() => {
-    apiRequest<{ categories: Category[] }>('/api/categories')
-      .then((data) => setCategories(Array.isArray(data.categories) ? data.categories : []))
-      .catch(() => {});
-  }, []);
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(searchParams);
     if (searchText.trim()) params.set('search', searchText.trim());
-    if (selectedCat !== 'all') params.set('category', selectedCat);
-    const qs = params.toString();
-    navigate(qs ? `/?${qs}` : '/');
-  };
-
-  const handleQuickCategory = (catId: string) => {
-    const params = new URLSearchParams();
-    if (searchText.trim()) params.set('search', searchText.trim());
-    if (catId !== 'all') params.set('category', catId);
+    else params.delete('search');
     const qs = params.toString();
     navigate(qs ? `/?${qs}` : '/');
   };
@@ -58,112 +38,86 @@ export default function Navbar() {
   };
 
   return (
-    <header className="mkt-header">
-      {/* Top Tier: Brand, Integrated Search, Account, Cart */}
-      <div className="mkt-topbar">
-        <div className="mkt-topbar-inner">
-          <Link to="/" className="mkt-brand">
-            <ShoppingBag size={22} />
-            <span>
-              Velo<strong>Market</strong>
-            </span>
-          </Link>
+    <header className="tl-header">
+      <div className="tl-header-inner">
+        <Link to="/" className="tl-brand">
+          <span className="tl-brand-icon">
+            <ShoppingBag size={18} />
+          </span>
+          <span>VELOMARKET.</span>
+        </Link>
 
-          <form className="mkt-search-form" onSubmit={handleSearchSubmit}>
-            <select
-              className="mkt-search-cat"
-              value={selectedCat}
-              onChange={(e) => setSelectedCat(e.target.value)}
-              aria-label="Search department"
-            >
-              <option value="all">All</option>
-              {categories.map((c) => (
-                <option key={c.id} value={String(c.id)}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+        <div className="tl-header-right">
+          <form className="tl-search-pill" onSubmit={handleSearchSubmit}>
+            <Search size={15} className="tl-search-icon" />
             <input
               type="search"
-              className="mkt-search-input"
-              placeholder="Search products, brands, and essentials..."
+              placeholder="Search..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               aria-label="Search products"
             />
-            <button type="submit" className="mkt-search-btn" aria-label="Search">
-              <Search size={18} />
-            </button>
           </form>
 
-          <div className="mkt-nav-actions">
+          <nav className="tl-icon-nav" aria-label="Primary">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) => `tl-icon-btn ${isActive ? 'active' : ''}`}
+              title="Home"
+              aria-label="Home"
+            >
+              <Home size={18} />
+            </NavLink>
+
+            {user && (
+              <NavLink
+                to="/orders"
+                className={({ isActive }) => `tl-icon-btn ${isActive ? 'active' : ''}`}
+                title="My Orders"
+                aria-label="My Orders"
+              >
+                <Package size={18} />
+              </NavLink>
+            )}
+
+            {isAdmin && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => `tl-icon-btn ${isActive ? 'active' : ''}`}
+                title="Admin Dashboard"
+                aria-label="Admin Dashboard"
+              >
+                <ShieldCheck size={18} />
+              </NavLink>
+            )}
+
+            <Link to="/cart" className="tl-icon-btn tl-cart-btn" title="Cart" aria-label="Shopping Cart">
+              <ShoppingCart size={18} />
+              {itemCount > 0 && <span className="tl-cart-badge">{itemCount}</span>}
+            </Link>
+
             {user ? (
-              <div className="mkt-account-group">
-                <span className="mkt-account-chip">
-                  <UserIcon size={15} />
-                  <span>
-                    <small>Hello,</small> {user.name.split(' ')[0]}
-                  </span>
-                </span>
-                <NavLink to="/orders" className={({ isActive }) => `mkt-top-link ${isActive ? 'active' : ''}`}>
-                  <Package size={16} />
-                  <span>Orders</span>
-                </NavLink>
-                {isAdmin && (
-                  <NavLink to="/admin" className={({ isActive }) => `mkt-top-link ${isActive ? 'active' : ''}`}>
-                    <ShieldCheck size={16} />
-                    <span>Admin</span>
-                  </NavLink>
-                )}
-                <button type="button" className="mkt-top-link mkt-logout-btn" onClick={handleLogout}>
-                  <LogOut size={15} />
-                  <span>Logout</span>
+              <div className="tl-user-group">
+                <span className="tl-user-name">{user.name.split(' ')[0]}</span>
+                <button
+                  type="button"
+                  className="tl-icon-btn"
+                  onClick={handleLogout}
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut size={17} />
                 </button>
               </div>
             ) : (
-              <div className="mkt-account-group">
-                <Link to="/login" className="mkt-top-link">
-                  Sign In
-                </Link>
-                <Link to="/register" className="mkt-signup-pill">
-                  Create Account
-                </Link>
-              </div>
+              <Link to="/login" className="tl-signin-link">
+                Sign in
+              </Link>
             )}
-
-            <Link to="/cart" className="mkt-cart-btn" aria-label="Shopping Cart">
-              <div className="mkt-cart-icon-wrap">
-                <ShoppingCart size={21} />
-                <span className="mkt-cart-count">{itemCount}</span>
-              </div>
-              <span className="mkt-cart-label">Cart</span>
-            </Link>
-          </div>
+          </nav>
         </div>
       </div>
-
-      {/* Second Tier: Department Quick-Strip */}
-      <nav className="mkt-subbar" aria-label="Departments">
-        <div className="mkt-subbar-inner">
-          <button
-            type="button"
-            className={`mkt-sublink ${selectedCat === 'all' ? 'active' : ''}`}
-            onClick={() => handleQuickCategory('all')}
-          >
-            All Departments
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              className={`mkt-sublink ${selectedCat === String(cat.id) ? 'active' : ''}`}
-              onClick={() => handleQuickCategory(String(cat.id))}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
-      </nav>
     </header>
   );
 }

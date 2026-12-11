@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Check, Truck } from 'lucide-react';
+import { ShoppingCart, Check } from 'lucide-react';
 import type { Product } from '../types';
 import { resolveImageUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -10,10 +10,16 @@ interface ProductCardProps {
   product: Product;
 }
 
+const DEFAULT_SIZES = ['S', 'M', 'L', 'XL'];
+const DEFAULT_COLORS = ['#64748b', '#7c3aed', '#15803d'];
+
 export default function ProductCard({ product }: ProductCardProps) {
   const { user } = useAuth();
   const { addToCart } = useCart();
   const navigate = useNavigate();
+
+  const [selectedSize, setSelectedSize] = useState('S');
+  const [selectedColor, setSelectedColor] = useState(DEFAULT_COLORS[0]);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState('');
@@ -37,67 +43,85 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   const outOfStock = product.stock <= 0;
-  const lowStock = product.stock > 0 && product.stock <= 5;
-  const [wholePrice, centsPrice] = Number(product.price).toFixed(2).split('.');
 
   return (
-    <article className="mkt-product-card">
-      <Link to={`/products/${product.id}`} className="mkt-product-img-wrap">
+    <article className="tl-card">
+      <Link to={`/products/${product.id}`} className="tl-card-img-wrap">
         <img
           src={resolveImageUrl(product.image_url)}
           alt={product.name}
-          className="mkt-product-img"
+          className="tl-card-img"
           loading="lazy"
         />
-        {lowStock && <span className="mkt-deal-tag">Only {product.stock} left</span>}
-        {outOfStock && <span className="mkt-deal-tag out">Out of Stock</span>}
+        {outOfStock && <span className="tl-stock-pill out">Out of Stock</span>}
       </Link>
 
-      <div className="mkt-product-body">
-        <span className="mkt-product-cat">{product.category_name}</span>
-
-        <Link to={`/products/${product.id}`} className="mkt-product-title">
+      <div className="tl-card-body">
+        <Link to={`/products/${product.id}`} className="tl-card-title">
           {product.name}
         </Link>
 
-        <p className="mkt-product-desc">
+        <p className="tl-card-desc">
           {product.description || 'Quality item curated for VeloMarket.'}
         </p>
 
-        <div className="mkt-price-row">
-          <div className="mkt-price">
-            <span className="mkt-price-symbol">$</span>
-            <span className="mkt-price-whole">{wholePrice}</span>
-            <span className="mkt-price-cents">{centsPrice}</span>
+        {/* Size & Color Variant Row */}
+        <div className="tl-variant-row">
+          <div className="tl-variant-group">
+            <span className="tl-variant-label">Size</span>
+            <select
+              className="tl-size-select"
+              value={selectedSize}
+              onChange={(e) => setSelectedSize(e.target.value)}
+              aria-label={`Select size for ${product.name}`}
+            >
+              {DEFAULT_SIZES.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
           </div>
-          <span className={`stock-label ${outOfStock ? 'out' : 'in'}`}>
-            {outOfStock ? 'Unavailable' : `${product.stock} in stock`}
-          </span>
-        </div>
 
-        <div className="mkt-delivery-line">
-          <Truck size={13} />
-          <span>FREE Delivery</span>
+          <div className="tl-variant-group">
+            <span className="tl-variant-label">Color</span>
+            <div className="tl-color-dots">
+              {DEFAULT_COLORS.map((hex) => (
+                <button
+                  key={hex}
+                  type="button"
+                  className={`tl-color-dot ${selectedColor === hex ? 'active' : ''}`}
+                  style={{ backgroundColor: hex }}
+                  onClick={() => setSelectedColor(hex)}
+                  aria-label={`Select color ${hex}`}
+                />
+              ))}
+            </div>
+          </div>
         </div>
 
         {error && <p className="inline-error">{error}</p>}
 
-        <button
-          type="button"
-          className={`btn ${added ? 'btn-success' : 'btn-amber'} btn-full`}
-          disabled={outOfStock || adding}
-          onClick={handleAdd}
-        >
-          {added ? (
-            <>
-              <Check size={16} /> Added to Cart
-            </>
-          ) : (
-            <>
-              <ShoppingCart size={16} /> {adding ? 'Adding...' : outOfStock ? 'Out of Stock' : 'Add to Cart'}
-            </>
-          )}
-        </button>
+        <div className="tl-card-footer">
+          <span className="tl-card-price">${Number(product.price).toFixed(2)}</span>
+
+          <button
+            type="button"
+            className={`tl-add-btn ${added ? 'added' : ''}`}
+            disabled={outOfStock || adding}
+            onClick={handleAdd}
+          >
+            {added ? (
+              <>
+                <Check size={14} /> Added
+              </>
+            ) : (
+              <>
+                <ShoppingCart size={14} /> {adding ? 'Adding...' : outOfStock ? 'Sold Out' : 'Add to Cart'}
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </article>
   );
