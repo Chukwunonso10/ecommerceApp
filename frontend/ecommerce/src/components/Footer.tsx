@@ -19,7 +19,7 @@ export default function Footer() {
             <span className="tl-brand-icon">
               <ShoppingBag size={16} />
             </span>
-            <span>VELOMARKET.</span>
+            <span>CHUKWUNONSO&apos;S COLLECTION.</span>
           </Link>
           <p className="footer-tagline">
             Your everyday marketplace for curated electronics, apparel, and home essentials.
@@ -60,7 +60,7 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <span>&copy; {new Date().getFullYear()} VeloMarket. All rights reserved.</span>
+        <span>&copy; {new Date().getFullYear()} Chukwunonso&apos;s Collection. All rights reserved.</span>
       </div>
     </footer>
   );

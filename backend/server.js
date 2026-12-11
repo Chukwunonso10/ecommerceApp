@@ -30,7 +30,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', message: 'VeloMarket E-commerce API is running' });
+  res.json({ status: 'ok', message: "Chukwunonso's Collection E-commerce API is running" });
 });
 
 // API Routes

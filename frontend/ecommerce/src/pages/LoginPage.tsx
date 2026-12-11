@@ -76,7 +76,7 @@ export default function LoginPage() {
         </div>
 
         <p className="auth-footer">
-          New to VeloMarket? <Link to="/register">Create an account</Link>
+          New to Chukwunonso&apos;s Collection? <Link to="/register">Create an account</Link>
         </p>
       </div>
     </div>

@@ -1229,3 +1229,10 @@ a {
 .tl-color-square.active {
   box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #0f172a;
 }
+
+@media (max-width: 520px) {
+  .tl-brand {
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+  }
+}

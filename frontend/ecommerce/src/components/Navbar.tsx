@@ -44,7 +44,7 @@ export default function Navbar() {
           <span className="tl-brand-icon">
             <ShoppingBag size={18} />
           </span>
-          <span>VELOMARKET.</span>
+          <span>CHUKWUNONSO&apos;S COLLECTION.</span>
         </Link>
 
         <div className="tl-header-right">

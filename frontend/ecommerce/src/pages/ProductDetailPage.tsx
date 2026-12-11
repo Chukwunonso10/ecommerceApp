@@ -86,7 +86,7 @@ export default function ProductDetailPage() {
           <span className="tl-detail-cat">{product.category_name}</span>
           <h1 className="tl-detail-title">{product.name}</h1>
           <p className="tl-detail-desc">
-            {product.description || 'Quality item curated for VeloMarket.'}
+            {product.description || "Quality item curated for Chukwunonso's Collection."}
           </p>
 
           <div className="tl-detail-price">${Number(product.price).toFixed(2)}</div>
@@ -181,7 +181,7 @@ export default function ProductDetailPage() {
           </div>
 
           <p className="tl-legal-note">
-            Fast delivery on all orders. Protected by VeloMarket secure checkout and return policy.
+            Fast delivery on all orders. Protected by Chukwunonso&apos;s Collection secure checkout and return policy.
           </p>
         </div>
       </div>

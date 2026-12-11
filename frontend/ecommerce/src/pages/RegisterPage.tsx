@@ -39,7 +39,7 @@ export default function RegisterPage() {
     <div className="auth-container">
       <div className="auth-card">
         <h1>Create Account</h1>
-        <p className="auth-subtitle">Join VeloMarket to start shopping.</p>
+        <p className="auth-subtitle">Join Chukwunonso&apos;s Collection to start shopping.</p>
 
         {error && <div className="alert alert-error">{error}</div>}
 
