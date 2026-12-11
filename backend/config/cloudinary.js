@@ -6,10 +6,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-/**
- * Streams an in-memory file buffer to Cloudinary and returns the upload result.
- */
-function uploadBufferToCloudinary(buffer, folder = 'velomarket/products') {
+function uploadBufferToCloudinary(buffer, folder = 'ecommerce/products') {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       { folder, resource_type: 'image' },

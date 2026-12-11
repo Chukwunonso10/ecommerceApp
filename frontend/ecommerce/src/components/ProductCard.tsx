@@ -62,7 +62,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         </Link>
 
         <p className="tl-card-desc">
-          {product.description || "Quality item curated for Chukwunonso's Collection."}
+          {product.description || 'In stock and ready to ship.'}
         </p>
 
         {/* Size & Color Variant Row */}

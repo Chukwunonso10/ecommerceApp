@@ -16,8 +16,8 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('t4y_token'));
-  const [loading, setLoading] = useState<boolean>(Boolean(localStorage.getItem('t4y_token')));
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
+  const [loading, setLoading] = useState<boolean>(Boolean(localStorage.getItem('auth_token')));
 
   useEffect(() => {
     if (!token) {
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         if (!cancelled) {
-          localStorage.removeItem('t4y_token');
+          localStorage.removeItem('auth_token');
           setToken(null);
           setUser(null);
         }
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    localStorage.setItem('t4y_token', data.token);
+    localStorage.setItem('auth_token', data.token);
     setToken(data.token);
     setUser(data.user);
     return data.user;
@@ -62,14 +62,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ name, email, password }),
     });
-    localStorage.setItem('t4y_token', data.token);
+    localStorage.setItem('auth_token', data.token);
     setToken(data.token);
     setUser(data.user);
     return data.user;
   };
 
   const logout = () => {
-    localStorage.removeItem('t4y_token');
+    localStorage.removeItem('auth_token');
     setToken(null);
     setUser(null);
   };

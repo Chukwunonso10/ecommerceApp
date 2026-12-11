@@ -1,9 +1,6 @@
 const jwt = require('jsonwebtoken');
 const pool = require('../config/db');
 
-/**
- * Verifies the Bearer JWT, looks up the user in MySQL, and attaches req.user.
- */
 async function protect(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
@@ -52,9 +49,6 @@ async function protect(req, res, next) {
   }
 }
 
-/**
- * Restricts route access to users matching one of the allowed roles.
- */
 function authorize(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
@@ -68,42 +62,3 @@ function authorize(...roles) {
 }
 
 module.exports = { protect, authorize };
-
-
-
-
-// const jwt = require('jsonwebtoken');
-
-// /**
-//  * Verifies the Bearer JWT from the Authorization header and attaches req.user.
-//  */
-// function authenticateToken(req, res, next) {
-//   const authHeader = req.headers.authorization;
-//   const token = authHeader && authHeader.startsWith('Bearer ')
-//     ? authHeader.slice(7)
-//     : null;
-
-//   if (!token) {
-//     return res.status(401).json({ message: 'Authentication required. Please log in.' });
-//   }
-
-//   try {
-//     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-//     req.user = decoded; // { id, email, name, role }
-//     return next();
-//   } catch (err) {
-//     return res.status(401).json({ message: 'Invalid or expired token.' });
-//   }
-// }
-
-// /**
-//  * Authorizes only users with the 'admin' role.
-//  */
-// function requireAdmin(req, res, next) {
-//   if (!req.user || req.user.role !== 'admin') {
-//     return res.status(403).json({ message: 'Admin access required.' });
-//   }
-//   return next();
-// }
-
-// module.exports = { authenticateToken, requireAdmin };

@@ -14,7 +14,7 @@ export async function apiRequest<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = localStorage.getItem('t4y_token');
+  const token = localStorage.getItem('auth_token');
   const headers = new Headers(options.headers || {});
 
   if (token) {

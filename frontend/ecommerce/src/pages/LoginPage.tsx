@@ -69,12 +69,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="demo-hint">
-          <strong>Seeded Demo Accounts:</strong>
-          <div>Customer: <code>customer@velomarket.dev</code> / <code>Customer123!</code></div>
-          <div>Admin: <code>admin@velomarket.dev</code> / <code>Admin123!</code></div>
-        </div>
-
         <p className="auth-footer">
           New to Chukwunonso&apos;s Collection? <Link to="/register">Create an account</Link>
         </p>

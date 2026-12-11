@@ -22,7 +22,7 @@ export default function Footer() {
             <span>CHUKWUNONSO&apos;S COLLECTION.</span>
           </Link>
           <p className="footer-tagline">
-            Your everyday marketplace for curated electronics, apparel, and home essentials.
+            Shop quality electronics, fashion, and everyday goods.
           </p>
         </div>
 

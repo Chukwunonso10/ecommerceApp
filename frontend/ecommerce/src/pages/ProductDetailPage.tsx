@@ -86,7 +86,7 @@ export default function ProductDetailPage() {
           <span className="tl-detail-cat">{product.category_name}</span>
           <h1 className="tl-detail-title">{product.name}</h1>
           <p className="tl-detail-desc">
-            {product.description || "Quality item curated for Chukwunonso's Collection."}
+            {product.description || 'In stock and ready to ship.'}
           </p>
 
           <div className="tl-detail-price">${Number(product.price).toFixed(2)}</div>
@@ -174,14 +174,8 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          <div className="tl-payment-badges">
-            <span className="tl-pay-pill">VISA</span>
-            <span className="tl-pay-pill">Mastercard</span>
-            <span className="tl-pay-pill">Stripe</span>
-          </div>
-
           <p className="tl-legal-note">
-            Fast delivery on all orders. Protected by Chukwunonso&apos;s Collection secure checkout and return policy.
+            Fast delivery on all orders. Protected by Chukwunonso&apos;s Collection return policy.
           </p>
         </div>
       </div>
